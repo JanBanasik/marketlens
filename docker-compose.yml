@@ -1,0 +1,41 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      MARKETLENS_PROVIDER: ${MARKETLENS_PROVIDER:-mock}
+      MARKETLENS_ALPHA_VANTAGE_API_KEY: ${MARKETLENS_ALPHA_VANTAGE_API_KEY:-}
+      MARKETLENS_CORS_ORIGINS: '["http://localhost:5173"]'
+      MARKETLENS_CACHE_DIRECTORY: /app/data/cache
+    volumes:
+      - marketlens-cache:/app/data/cache
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          ".venv/bin/python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=2)",
+        ]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: apps/web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "5173:80"
+    restart: unless-stopped
+
+volumes:
+  marketlens-cache:
+

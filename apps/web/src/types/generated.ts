@@ -1,0 +1,33 @@
+/**
+ * Generated from openapi.json by scripts/generate_types.py.
+ * Do not edit directly.
+ */
+
+export interface components {
+  schemas: {
+    "AnalyticsSnapshot": { "symbol": string; "benchmark": string; "observation_count": number; "latest_return": number | null; "latest_return_percentile": number | null; "comparable_move_frequency": number | null; "realized_volatility": number | null; "volatility_percentile": number | null; "current_drawdown": number; "maximum_drawdown": number; "drawdown_duration": number; "maximum_drawdown_duration": number; "distance_from_52_week_high": number | null; "momentum_returns": { [key: string]: number | null }; "moving_average_distance": { [key: string]: number | null }; "volume_zscore": number | null; "volume_percentile": number | null; "rolling_beta": number | null; "previous_beta": number | null; "rolling_correlation": number | null; "previous_correlation": number | null; "benchmark_relative_return": number | null; "drawdown_series"?: Array<components["schemas"]["TimeSeriesPoint"]>; "volatility_series"?: Array<components["schemas"]["TimeSeriesPoint"]>; "relative_performance_series"?: Array<components["schemas"]["TimeSeriesPoint"]>; "status": components["schemas"]["MarketDataStatus"]; }
+    "AssetType": "equity" | "etf" | "index" | "fx" | "commodity" | "yield"
+    "CompanyProfile": { "symbol": string; "name": string; "description"?: string | null; "sector"?: string | null; "industry"?: string | null; "website"?: string | null; "market_cap"?: number | null; "employees"?: number | null; "status": components["schemas"]["MarketDataStatus"]; }
+    "DataKind": "real_time" | "delayed" | "end_of_day" | "cached" | "simulated"
+    "DataQuality": "sufficient" | "limited" | "synthetic"
+    "HTTPValidationError": { "detail"?: Array<components["schemas"]["ValidationError"]>; }
+    "HealthResponse": { "status": string; "service": string; "version": string; "provider": string; "environment": string; }
+    "HistorySeries": { "symbol": string; "interval": string; "bars": Array<components["schemas"]["OHLCVBar"]>; "status": components["schemas"]["MarketDataStatus"]; }
+    "InsightDirection": "positive" | "negative" | "neutral"
+    "InsightResponse": { "symbol": string; "benchmark": string; "generated_at": string; "insights": Array<components["schemas"]["QuantitativeInsight"]>; }
+    "InsightSeverity": "info" | "notable" | "high" | "extreme"
+    "Instrument": { "symbol": string; "name": string; "exchange": string; "asset_type": components["schemas"]["AssetType"]; "currency": string; "timezone"?: string; "benchmark_symbol"?: string; }
+    "InstrumentSearchResult": { "symbol": string; "name": string; "exchange": string; "asset_type": components["schemas"]["AssetType"]; "currency": string; "timezone"?: string; "benchmark_symbol"?: string; "match_score"?: number; }
+    "MarketDataStatus": { "provider": string; "latest_observation": string; "data_kind": components["schemas"]["DataKind"]; "exchange_timezone": string; "cache_created_at"?: string | null; "cache_age_seconds"?: number; "stale"?: boolean; "synthetic"?: boolean; }
+    "MarketMover": { "symbol": string; "name": string; "price": number; "percentage_change": number; }
+    "MarketOverview": { "indices": components["schemas"]["MarketSection"]; "fx": components["schemas"]["MarketSection"]; "commodities": components["schemas"]["MarketSection"]; "yields": components["schemas"]["MarketSection"]; "breadth": components["schemas"]["MarketSection"]; "gainers": Array<components["schemas"]["MarketMover"]>; "losers": Array<components["schemas"]["MarketMover"]>; "risk_regime": string; "risk_score": number; "news": Array<components["schemas"]["NewsArticle"]>; "status": components["schemas"]["MarketDataStatus"]; }
+    "MarketSection": { "name": string; "supported": boolean; "reason"?: string | null; "quotes"?: Array<components["schemas"]["Quote"]>; }
+    "NewsArticle": { "id": string; "title": string; "source": string; "published_at": string; "url": string; "summary"?: string | null; "related_symbols"?: Array<string>; }
+    "NewsResponse": { "articles": Array<components["schemas"]["NewsArticle"]>; "available": boolean; "message"?: string | null; }
+    "OHLCVBar": { "timestamp": string; "open": number; "high": number; "low": number; "close": number; "adjusted_close"?: number | null; "volume": number; }
+    "QuantitativeInsight": { "insight_type": string; "headline": string; "explanation": string; "evidence": { [key: string]: number | number | string }; "historical_window": string; "severity": components["schemas"]["InsightSeverity"]; "direction": components["schemas"]["InsightDirection"]; "timestamp": string; "strength_score": number; "data_quality": components["schemas"]["DataQuality"]; }
+    "Quote": { "symbol": string; "current_price": number; "absolute_change": number; "percentage_change": number; "open": number; "high": number; "low": number; "previous_close": number; "volume": number; "timestamp": string; "currency": string; "exchange": string; "status": components["schemas"]["MarketDataStatus"]; }
+    "TimeSeriesPoint": { "timestamp": string; "value": number | null; }
+    "ValidationError": { "loc": Array<string | number>; "msg": string; "type": string; "input"?: unknown; "ctx"?: Record<string, unknown>; }
+  }
+}
