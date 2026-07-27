@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 
 import httpx
 import pytest
-from marketlens.common.errors import ProviderRateLimitError, ProviderUnavailableError
+from marketlens.common.errors import ProviderEntitlementError, ProviderRateLimitError
 from marketlens.data.models import DataKind
 from marketlens.data.providers.alpaca import AlpacaMarketDataClient
 
@@ -131,7 +131,7 @@ async def test_alpaca_maps_rate_limits_and_sanitizes_entitlement_failures() -> N
     try:
         with pytest.raises(ProviderRateLimitError, match="Alpaca rate limit reached"):
             await provider.get_quote("AAPL")
-        with pytest.raises(ProviderUnavailableError, match="rejected") as error:
+        with pytest.raises(ProviderEntitlementError, match="not entitled") as error:
             await provider.get_news("AAPL")
         assert "credential detail" not in str(error.value)
     finally:

@@ -96,6 +96,7 @@ class FederalReserveNewsSource:
                 articles.append(
                     NewsArticle(
                         id=_stable_id("fed", item.findtext("guid") or url),
+                        source_id="federal_reserve",
                         title=title,
                         source=cls.name,
                         published_at=published_at,
@@ -291,6 +292,7 @@ class SecEdgarNewsSource:
                 articles.append(
                     NewsArticle(
                         id=f"sec-{accession}",
+                        source_id="sec_edgar",
                         title=f"{form} filing — {company.name}",
                         source=cls.name,
                         published_at=published_at,

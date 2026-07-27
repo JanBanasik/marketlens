@@ -13,7 +13,10 @@ export function MarketStatusBadge({ status }: MarketStatusBadgeProps) {
       : status.synthetic
         ? "info"
         : "neutral"
-  const label = status.stale ? "stale cache" : status.data_kind.replaceAll("_", " ")
+  const label = status.stale
+    ? "stale cache"
+    : status.data_kind === "cached" && status.original_data_kind
+      ? `cached ${status.original_data_kind.replaceAll("_", " ")}`
+      : status.data_kind.replaceAll("_", " ")
   return <Badge variant={variant}>{label}</Badge>
 }
-

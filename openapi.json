@@ -6,6 +6,27 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/v1/data-sources": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Data Sources",
+        "operationId": "data_sources_api_v1_data_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProvenanceContract"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -846,6 +867,31 @@
         ],
         "title": "CompanyProfile"
       },
+      "CredentialState": {
+        "type": "string",
+        "enum": [
+          "not_required",
+          "configured",
+          "missing"
+        ],
+        "title": "CredentialState"
+      },
+      "DataCapability": {
+        "type": "string",
+        "enum": [
+          "instrument_search",
+          "instrument_metadata",
+          "company_profile",
+          "quotes",
+          "daily_history",
+          "market_overview",
+          "news",
+          "live_quotes",
+          "macro_releases",
+          "regulatory_filings"
+        ],
+        "title": "DataCapability"
+      },
       "DataKind": {
         "type": "string",
         "enum": [
@@ -865,6 +911,99 @@
           "synthetic"
         ],
         "title": "DataQuality"
+      },
+      "DataSourceManifest": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Source Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "homepage_url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Homepage Url"
+          },
+          "terms_url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Terms Url"
+          },
+          "access_mode": {
+            "$ref": "#/components/schemas/SourceAccessMode"
+          },
+          "usage_policy": {
+            "$ref": "#/components/schemas/UsagePolicy"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "credential_state": {
+            "$ref": "#/components/schemas/CredentialState"
+          },
+          "entitlement_state": {
+            "$ref": "#/components/schemas/EntitlementState"
+          },
+          "configuration_environment_variables": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Configuration Environment Variables"
+          },
+          "capabilities": {
+            "items": {
+              "$ref": "#/components/schemas/SourceCapability"
+            },
+            "type": "array",
+            "title": "Capabilities"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_id",
+          "name",
+          "homepage_url",
+          "terms_url",
+          "access_mode",
+          "usage_policy",
+          "enabled",
+          "configured",
+          "credential_state",
+          "entitlement_state",
+          "capabilities"
+        ],
+        "title": "DataSourceManifest"
+      },
+      "EntitlementState": {
+        "type": "string",
+        "enum": [
+          "not_required",
+          "unknown",
+          "entitled",
+          "unentitled"
+        ],
+        "title": "EntitlementState"
       },
       "HTTPValidationError": {
         "properties": {
@@ -1086,6 +1225,17 @@
       },
       "MarketDataStatus": {
         "properties": {
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "source_url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Source Url"
+          },
           "provider": {
             "type": "string",
             "title": "Provider"
@@ -1097,6 +1247,20 @@
           },
           "data_kind": {
             "$ref": "#/components/schemas/DataKind"
+          },
+          "original_data_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DataKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "availability": {
+            "$ref": "#/components/schemas/SourceAvailability",
+            "default": "available"
           },
           "exchange_timezone": {
             "type": "string",
@@ -1133,6 +1297,8 @@
         },
         "type": "object",
         "required": [
+          "source_id",
+          "source_url",
           "provider",
           "latest_observation",
           "data_kind",
@@ -1276,6 +1442,10 @@
             "type": "string",
             "title": "Id"
           },
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
           "title": {
             "type": "string",
             "title": "Title"
@@ -1318,6 +1488,7 @@
         "type": "object",
         "required": [
           "id",
+          "source_id",
           "title",
           "source",
           "published_at",
@@ -1412,6 +1583,39 @@
           "volume"
         ],
         "title": "OHLCVBar"
+      },
+      "ProvenanceContract": {
+        "properties": {
+          "contract_version": {
+            "type": "string",
+            "const": "1.0.0",
+            "title": "Contract Version",
+            "default": "1.0.0"
+          },
+          "credential_policy": {
+            "type": "string",
+            "const": "server_only",
+            "title": "Credential Policy",
+            "default": "server_only"
+          },
+          "active_provider": {
+            "type": "string",
+            "title": "Active Provider"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DataSourceManifest"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "active_provider",
+          "sources"
+        ],
+        "title": "ProvenanceContract"
       },
       "QuantitativeInsight": {
         "properties": {
@@ -1558,6 +1762,62 @@
         ],
         "title": "Quote"
       },
+      "SourceAccessMode": {
+        "type": "string",
+        "enum": [
+          "public",
+          "bring_your_own_key",
+          "simulated"
+        ],
+        "title": "SourceAccessMode"
+      },
+      "SourceAvailability": {
+        "type": "string",
+        "enum": [
+          "available",
+          "unsupported",
+          "disabled",
+          "unconfigured",
+          "entitlement_unknown",
+          "unentitled",
+          "unavailable"
+        ],
+        "title": "SourceAvailability"
+      },
+      "SourceCapability": {
+        "properties": {
+          "capability": {
+            "$ref": "#/components/schemas/DataCapability"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/SourceAvailability"
+          },
+          "data_kinds": {
+            "items": {
+              "$ref": "#/components/schemas/DataKind"
+            },
+            "type": "array",
+            "title": "Data Kinds"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "capability",
+          "availability"
+        ],
+        "title": "SourceCapability"
+      },
       "TimeSeriesPoint": {
         "properties": {
           "timestamp": {
@@ -1583,6 +1843,15 @@
           "value"
         ],
         "title": "TimeSeriesPoint"
+      },
+      "UsagePolicy": {
+        "type": "string",
+        "enum": [
+          "marketlens_license",
+          "public_source_terms",
+          "provider_terms"
+        ],
+        "title": "UsagePolicy"
       },
       "ValidationError": {
         "properties": {

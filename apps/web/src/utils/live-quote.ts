@@ -11,6 +11,8 @@ export function parseLiveStreamMessage(value: unknown): LiveStreamMessage | null
   const candidate = value as Record<string, unknown>
   if (
     candidate.type === "quote_tick" &&
+    candidate.source_id === "alpaca" &&
+    candidate.source_url === "https://alpaca.markets/data" &&
     typeof candidate.symbol === "string" &&
     SAFE_SYMBOL.test(candidate.symbol) &&
     typeof candidate.price === "number" &&
@@ -60,9 +62,13 @@ export function applyQuoteTick(current: Quote | undefined, tick: QuoteTick): Quo
       current.previous_close === 0 ? 0 : (absoluteChange / current.previous_close) * 100,
     timestamp: tick.timestamp,
     status: {
+      source_id: tick.source_id,
+      source_url: tick.source_url,
       provider: tick.provider,
       latest_observation: tick.timestamp,
       data_kind: "real_time",
+      original_data_kind: null,
+      availability: "available",
       exchange_timezone: current.status.exchange_timezone,
       cache_created_at: null,
       cache_age_seconds: 0,

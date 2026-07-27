@@ -117,6 +117,8 @@ class MockMarketDataProvider:
 
     def _status(self, latest: datetime) -> MarketDataStatus:
         return MarketDataStatus(
+            source_id="marketlens_mock",
+            source_url="https://github.com/JanBanasik/marketlens",
             provider=self.name,
             latest_observation=latest,
             data_kind=DataKind.SIMULATED,

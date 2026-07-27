@@ -46,9 +46,15 @@ class CachedMarketDataProvider:
             return source.model_copy(
                 update={
                     "status": MarketDataStatus(
+                        source_id=source.status.source_id,
+                        source_url=source.status.source_url,
                         provider=source.status.provider,
                         latest_observation=source.status.latest_observation,
                         data_kind=DataKind.CACHED,
+                        original_data_kind=(
+                            source.status.original_data_kind or source.status.data_kind
+                        ),
+                        availability=source.status.availability,
                         exchange_timezone=source.status.exchange_timezone,
                         cache_created_at=hit.created_at,
                         cache_age_seconds=hit.age_seconds,
