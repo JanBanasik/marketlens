@@ -21,17 +21,43 @@ class DataKind(StrEnum):
     SIMULATED = "simulated"
 
 
+class SourceAvailability(StrEnum):
+    AVAILABLE = "available"
+    UNSUPPORTED = "unsupported"
+    DISABLED = "disabled"
+    UNCONFIGURED = "unconfigured"
+    ENTITLEMENT_UNKNOWN = "entitlement_unknown"
+    UNENTITLED = "unentitled"
+    UNAVAILABLE = "unavailable"
+
+
 class MarketDataStatus(BaseModel):
     model_config = ConfigDict(frozen=True)
 
+    source_id: str
+    source_url: HttpUrl
     provider: str
     latest_observation: datetime
     data_kind: DataKind
+    original_data_kind: DataKind | None = None
+    availability: SourceAvailability = SourceAvailability.AVAILABLE
     exchange_timezone: str
     cache_created_at: datetime | None = None
     cache_age_seconds: float = Field(default=0, ge=0)
     stale: bool = False
     synthetic: bool = False
+
+    @field_validator("source_id")
+    @classmethod
+    def validate_source_id(cls, value: str) -> str:
+        normalized = value.strip().lower()
+        if (
+            not normalized
+            or len(normalized) > 64
+            or not all(character.isalnum() or character in "_-" for character in normalized)
+        ):
+            raise ValueError("Invalid source ID")
+        return normalized
 
 
 class Instrument(BaseModel):
@@ -114,6 +140,7 @@ class CompanyProfile(BaseModel):
 
 class NewsArticle(BaseModel):
     id: str
+    source_id: str
     title: str
     source: str
     published_at: datetime

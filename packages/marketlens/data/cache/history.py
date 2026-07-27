@@ -7,9 +7,24 @@ from pathlib import Path
 import polars as pl
 
 from marketlens.data.cache.memory import CacheHit
-from marketlens.data.models import DataKind, HistorySeries, MarketDataStatus, OHLCVBar
+from marketlens.data.models import (
+    DataKind,
+    HistorySeries,
+    MarketDataStatus,
+    OHLCVBar,
+    SourceAvailability,
+)
 
 _SAFE_KEY = re.compile(r"^[A-Za-z0-9.^=_-]{1,40}$")
+_LEGACY_SOURCES: dict[str, tuple[str, str]] = {
+    "Alpha Vantage": ("alpha_vantage", "https://www.alphavantage.co/"),
+    "Alpaca IEX": ("alpaca", "https://alpaca.markets/data"),
+    "MarketLens Synthetic": (
+        "marketlens_mock",
+        "https://github.com/JanBanasik/marketlens",
+    ),
+    "Tiingo": ("tiingo", "https://www.tiingo.com/"),
+}
 
 
 class ParquetHistoryCache:
@@ -36,6 +51,9 @@ class ParquetHistoryCache:
                 "adjusted_close": [bar.adjusted_close for bar in series.bars],
                 "volume": [bar.volume for bar in series.bars],
                 "provider": [series.status.provider] * len(series.bars),
+                "source_id": [series.status.source_id] * len(series.bars),
+                "source_url": [str(series.status.source_url)] * len(series.bars),
+                "availability": [series.status.availability.value] * len(series.bars),
                 "original_kind": [series.status.data_kind.value] * len(series.bars),
                 "latest_observation": [series.status.latest_observation] * len(series.bars),
                 "exchange_timezone": [series.status.exchange_timezone] * len(series.bars),
@@ -76,14 +94,32 @@ class ParquetHistoryCache:
         latest: datetime = frame["latest_observation"][0]
         if latest.tzinfo is None:
             latest = latest.replace(tzinfo=UTC)
+        provider = str(frame["provider"][0])
+        legacy_source_id, legacy_source_url = _LEGACY_SOURCES.get(
+            provider,
+            ("legacy_unknown", "https://github.com/JanBanasik/marketlens"),
+        )
+        source_id = str(frame["source_id"][0]) if "source_id" in frame.columns else legacy_source_id
+        source_url = (
+            str(frame["source_url"][0]) if "source_url" in frame.columns else legacy_source_url
+        )
+        availability = (
+            SourceAvailability(str(frame["availability"][0]))
+            if "availability" in frame.columns
+            else SourceAvailability.AVAILABLE
+        )
         series = HistorySeries(
             symbol=symbol.upper(),
             interval=interval,
             bars=bars,
             status=MarketDataStatus(
-                provider=frame["provider"][0],
+                source_id=source_id,
+                source_url=source_url,
+                provider=provider,
                 latest_observation=latest,
                 data_kind=DataKind.CACHED,
+                original_data_kind=DataKind(str(frame["original_kind"][0])),
+                availability=availability,
                 exchange_timezone=frame["exchange_timezone"][0],
                 cache_created_at=created_at,
                 cache_age_seconds=age,

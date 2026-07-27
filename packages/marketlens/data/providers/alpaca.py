@@ -8,6 +8,7 @@ import structlog
 
 from marketlens.common.errors import (
     InstrumentNotFoundError,
+    ProviderEntitlementError,
     ProviderRateLimitError,
     ProviderUnavailableError,
 )
@@ -51,8 +52,10 @@ class AlpacaMarketDataClient:
             raise ProviderRateLimitError("Alpaca rate limit reached")
         if response.status_code == 404:
             raise InstrumentNotFoundError("Alpaca did not recognize the requested instrument")
-        if response.status_code in {401, 403}:
-            raise ProviderUnavailableError("Alpaca rejected the credentials or feed access")
+        if response.status_code == 403:
+            raise ProviderEntitlementError("Alpaca account is not entitled to the requested feed")
+        if response.status_code == 401:
+            raise ProviderUnavailableError("Alpaca rejected the configured credentials")
         try:
             response.raise_for_status()
             return response.json()
@@ -69,6 +72,8 @@ class AlpacaMarketDataClient:
 
     def _status(self, timestamp: datetime) -> MarketDataStatus:
         return MarketDataStatus(
+            source_id="alpaca",
+            source_url="https://alpaca.markets/data",
             provider=self.name,
             latest_observation=timestamp,
             data_kind=DataKind.REAL_TIME,
@@ -163,6 +168,7 @@ class AlpacaMarketDataClient:
             articles.append(
                 NewsArticle(
                     id=f"alpaca-{item.get('id') or item['url']}",
+                    source_id="alpaca",
                     title=str(item.get("headline") or "Untitled article"),
                     source=str(item.get("source") or "Unknown"),
                     published_at=self._datetime(str(item["created_at"])),

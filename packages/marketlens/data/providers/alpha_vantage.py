@@ -79,6 +79,8 @@ class AlphaVantageProvider:
 
     def _status(self, timestamp: datetime) -> MarketDataStatus:
         return MarketDataStatus(
+            source_id="alpha_vantage",
+            source_url="https://www.alphavantage.co/",
             provider=self.name,
             latest_observation=timestamp,
             data_kind=DataKind.END_OF_DAY,
@@ -215,6 +217,7 @@ class AlphaVantageProvider:
             articles.append(
                 NewsArticle(
                     id=hashlib.sha256(url.encode()).hexdigest()[:20],
+                    source_id="alpha_vantage",
                     title=item.get("title") or "Untitled article",
                     source=item.get("source") or "Unknown",
                     published_at=published,

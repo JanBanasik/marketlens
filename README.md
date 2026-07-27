@@ -92,11 +92,15 @@ scripts/                  OpenAPI export
 
 ## Data status and provider configuration
 
+The versioned [data and provenance contract](docs/data-provenance-contract.md) defines source IDs, capability and entitlement states, BYOK safety, cache-origin metadata, and the boundary between the MIT software license and third-party data rights. Its machine-readable form is available at `GET /api/v1/data-sources`.
+
 Every quote and history response includes:
 
+- stable source ID and canonical source URL
 - provider name
 - latest market observation timestamp
 - `real_time`, `delayed`, `end_of_day`, `cached`, or `simulated` classification
+- original classification when a response is cached
 - exchange timezone
 - cache creation time and age when cached
 - stale and synthetic flags
@@ -292,6 +296,7 @@ The web container serves the Vite build through nginx and proxies `/api` to the 
 
 ```text
 GET /api/v1/health
+GET /api/v1/data-sources
 GET /api/v1/instruments/search?query=AAPL
 GET /api/v1/instruments/{symbol}
 GET /api/v1/profiles/{symbol}

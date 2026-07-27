@@ -65,6 +65,8 @@ async def test_websocket_gateway_emits_normalized_ticks_and_cleans_up_subscripti
     assert websocket.sent == [
         {
             "type": "quote_tick",
+            "source_id": "alpaca",
+            "source_url": "https://alpaca.markets/data",
             "symbol": "AAPL",
             "price": 101.25,
             "bid_price": None,

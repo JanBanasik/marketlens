@@ -17,9 +17,13 @@ const quote: Quote = {
   currency: "USD",
   exchange: "IEX single-exchange feed",
   status: {
+    source_id: "alpaca",
+    source_url: "https://alpaca.markets/data",
     provider: "Alpaca IEX",
     latest_observation: "2026-07-27T16:00:00Z",
     data_kind: "cached",
+    original_data_kind: "real_time",
+    availability: "available",
     exchange_timezone: "America/New_York",
     cache_created_at: "2026-07-27T16:00:01Z",
     cache_age_seconds: 5,
@@ -30,6 +34,8 @@ const quote: Quote = {
 
 const tick: QuoteTick = {
   type: "quote_tick",
+  source_id: "alpaca",
+  source_url: "https://alpaca.markets/data",
   symbol: "AAPL",
   price: 101,
   bid_price: 100.99,
@@ -47,6 +53,7 @@ describe("live quote updates", () => {
     expect(updated?.absolute_change).toBe(3)
     expect(updated?.percentage_change).toBeCloseTo((3 / 98) * 100)
     expect(updated?.status).toMatchObject({
+      source_id: "alpaca",
       provider: "Alpaca IEX",
       data_kind: "real_time",
       cache_age_seconds: 0,

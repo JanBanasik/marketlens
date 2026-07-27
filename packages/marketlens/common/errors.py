@@ -14,6 +14,10 @@ class ProviderRateLimitError(MarketLensError):
     pass
 
 
+class ProviderEntitlementError(MarketLensError):
+    pass
+
+
 class InsufficientDataError(MarketLensError):
     pass
 

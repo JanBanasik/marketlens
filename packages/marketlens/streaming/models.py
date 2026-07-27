@@ -19,6 +19,8 @@ class QuoteTick(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     type: Literal["quote_tick"] = "quote_tick"
+    source_id: Literal["alpaca"] = "alpaca"
+    source_url: Literal["https://alpaca.markets/data"] = "https://alpaca.markets/data"
     symbol: str
     price: float = Field(gt=0)
     bid_price: float | None = Field(default=None, gt=0)

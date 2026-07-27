@@ -10,6 +10,7 @@ import structlog
 from marketlens.common.errors import (
     InstrumentNotFoundError,
     InvalidIntervalError,
+    ProviderEntitlementError,
     ProviderRateLimitError,
     ProviderUnavailableError,
 )
@@ -87,8 +88,10 @@ class TiingoProvider:
             raise InstrumentNotFoundError("Tiingo did not recognize the requested instrument")
         if response.status_code == 403 and forbidden_as_empty:
             return _FORBIDDEN
-        if response.status_code in {401, 403}:
-            raise ProviderUnavailableError("Tiingo rejected the credentials or plan access")
+        if response.status_code == 403:
+            raise ProviderEntitlementError("Tiingo plan does not include the requested data")
+        if response.status_code == 401:
+            raise ProviderUnavailableError("Tiingo rejected the configured credentials")
         try:
             response.raise_for_status()
             return response.json()
@@ -112,6 +115,8 @@ class TiingoProvider:
 
     def _status(self, timestamp: datetime, kind: DataKind) -> MarketDataStatus:
         return MarketDataStatus(
+            source_id="tiingo",
+            source_url="https://www.tiingo.com/",
             provider=self.name,
             latest_observation=timestamp,
             data_kind=kind,
@@ -320,6 +325,7 @@ class TiingoProvider:
             articles.append(
                 NewsArticle(
                     id=str(item.get("id") or url),
+                    source_id="tiingo",
                     title=str(item.get("title") or "Untitled article"),
                     source=str(item.get("source") or "Unknown"),
                     published_at=self._datetime(str(published)),

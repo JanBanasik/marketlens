@@ -103,6 +103,7 @@ async def test_news_service_deduplicates_and_isolates_source_failures() -> None:
     published_at = datetime(2026, 7, 27, 12, tzinfo=UTC)
     article = NewsArticle(
         id="provider-1",
+        source_id="test_wire",
         title="A material update",
         source="Wire",
         published_at=published_at,
@@ -151,6 +152,7 @@ async def test_news_service_keeps_primary_sources_visible_under_a_busy_wire_feed
             return [
                 NewsArticle(
                     id=f"wire-{index}",
+                    source_id="test_wire",
                     title=f"Wire update {index}",
                     source="Wire",
                     published_at=now - timedelta(minutes=index),
@@ -166,6 +168,7 @@ async def test_news_service_keeps_primary_sources_visible_under_a_busy_wire_feed
             return [
                 NewsArticle(
                     id="official-1",
+                    source_id="test_official",
                     title="Official release",
                     source=self.name,
                     published_at=now - timedelta(days=1),

@@ -29,6 +29,7 @@ describe("NewsFeed", () => {
               id: "fed-1",
               title: "Federal Reserve issues a statement",
               source: "Federal Reserve",
+              source_id: "federal_reserve",
               published_at: "2026-07-27T18:00:00Z",
               url: "https://www.federalreserve.gov/example.htm",
               summary: null,

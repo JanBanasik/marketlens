@@ -10,6 +10,7 @@ export type MarketDataStatus = components["schemas"]["MarketDataStatus"]
 export type MarketOverview = components["schemas"]["MarketOverview"]
 export type NewsResponse = components["schemas"]["NewsResponse"]
 export type OHLCVBar = components["schemas"]["OHLCVBar"]
+export type ProvenanceContract = components["schemas"]["ProvenanceContract"]
 export type QuantitativeInsight = components["schemas"]["QuantitativeInsight"]
 export type Quote = components["schemas"]["Quote"]
 
@@ -17,6 +18,8 @@ export type LiveStreamState = "idle" | "connecting" | "connected" | "reconnectin
 
 export interface QuoteTick {
   type: "quote_tick"
+  source_id: "alpaca"
+  source_url: "https://alpaca.markets/data"
   symbol: string
   price: number
   bid_price: number | null
