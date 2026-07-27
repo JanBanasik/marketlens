@@ -1,6 +1,8 @@
 # MarketLens data and provenance contract
 
-Contract version: `1.0.0`
+Contract version: `1.1.0`
+
+Version `1.1.0` adds the normalized market-event capability and event-level provenance.
 
 This contract separates the MIT-licensed MarketLens software from the licenses, account entitlements, and access policies that govern third-party data. It is an engineering policy, not legal advice.
 
@@ -16,6 +18,7 @@ MarketLens guarantees that:
 
 - provider credentials stay in the API process and are never returned to the browser
 - every quote, history, profile, analytics result, and insight has a stable `source_id`
+- every market event includes a stable ID, canonical event URL, source provenance, quality, and timing
 - the provider name links to the source's canonical homepage through `source_url`
 - every observation states its market-data kind and exchange timezone
 - cached observations preserve their `original_data_kind`, creation time, age, and stale state
@@ -48,16 +51,20 @@ Successful market-data responses additionally use:
 
 `provider_unavailable`, `provider_rate_limit`, and `provider_entitlement_required` remain distinct stable API error codes.
 
+The unified event endpoint additionally returns per-source states (`available`, `empty`,
+`rate_limited`, `unentitled`, or `unavailable`) and response-cache metadata. A partial source
+failure never changes successful sources into an error response.
+
 ## Source capability and policy matrix
 
 | Source | Access | Current capabilities | Cache and persistence | Public display and redistribution |
 |---|---|---|---|---|
-| MarketLens Synthetic | No credential; deterministic simulation | Search, metadata, profiles, quotes, daily history, overview | May be cached or persisted by MarketLens | Covered by the MarketLens MIT license when it remains clearly labeled as simulated |
-| Tiingo | BYOK | Search, metadata, profiles, derived/IEX quotes, adjusted daily history, overview, plan-dependent news | Governed by the configured Tiingo account and product terms | Individual/free access is not a redistribution license; public display or sharing requires the appropriate permission or plan |
-| Alpaca IEX and News | BYOK | IEX REST quotes, IEX WebSocket, overview inputs, account-dependent news | Governed by the applicable Alpaca and market-data agreements | Display and redistribution depend on the account, feed, and incorporated market-data agreements |
-| Alpha Vantage | BYOK | Search, metadata, profiles, end-of-day quotes/history, limited overview, account-dependent news | Governed by the configured Alpha Vantage plan and terms | Display and redistribution require compliance with the provider's current terms |
-| Federal Reserve | Public source | Press releases and macro-policy events | MarketLens transiently caches normalized metadata and links | Link to the canonical release and follow Federal Reserve website policies; do not imply endorsement |
-| SEC EDGAR | Public source with identified automated access | Material filing metadata and canonical filing links | MarketLens transiently caches normalized metadata and ticker mappings | Follow SEC website policies and fair-access guidance; do not bypass request limits |
+| MarketLens Synthetic | No credential; deterministic simulation | Search, metadata, profiles, quotes, daily history, overview, unified events | May be cached or persisted by MarketLens | Covered by the MarketLens MIT license when it remains clearly labeled as simulated |
+| Tiingo | BYOK | Search, metadata, profiles, derived/IEX quotes, adjusted daily history, overview, plan-dependent news/events | Governed by the configured Tiingo account and product terms | Individual/free access is not a redistribution license; public display or sharing requires the appropriate permission or plan |
+| Alpaca IEX and News | BYOK | IEX REST quotes, IEX WebSocket, overview inputs, account-dependent news/events | Governed by the applicable Alpaca and market-data agreements | Display and redistribution depend on the account, feed, and incorporated market-data agreements |
+| Alpha Vantage | BYOK | Search, metadata, profiles, end-of-day quotes/history, limited overview, account-dependent news/events | Governed by the configured Alpha Vantage plan and terms | Display and redistribution require compliance with the provider's current terms |
+| Federal Reserve | Public source | Press releases, macro-policy events, unified events | MarketLens transiently caches normalized metadata and links | Link to the canonical release and follow Federal Reserve website policies; do not imply endorsement |
+| SEC EDGAR | Public source with identified automated access | Material filing metadata, canonical filing links, unified events | MarketLens transiently caches normalized metadata and ticker mappings | Follow SEC website policies and fair-access guidance; do not bypass request limits |
 
 Authoritative references:
 
@@ -113,7 +120,6 @@ A provider or primary-source adapter is incomplete until it:
 
 ## Follow-up work
 
-- [#3 — unified market-event model and timeline API](https://github.com/JanBanasik/marketlens/issues/3)
 - [#4 — event timeline and price-context UI](https://github.com/JanBanasik/marketlens/issues/4)
 - [#5 — deterministic evidence-alert engine](https://github.com/JanBanasik/marketlens/issues/5)
 - [#6 — local-first alert builder and notification center](https://github.com/JanBanasik/marketlens/issues/6)

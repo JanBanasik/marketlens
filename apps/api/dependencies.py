@@ -11,6 +11,15 @@ from marketlens.data.providers.base import MarketDataProvider
 from marketlens.data.providers.composite import CompositeMarketDataProvider
 from marketlens.data.providers.mock import MockMarketDataProvider
 from marketlens.data.providers.tiingo import TiingoProvider
+from marketlens.events import (
+    EventImportance,
+    EventRateLimitPolicy,
+    EventService,
+    MarketEventSource,
+    MarketEventType,
+    MockMarketEventSource,
+    NewsEventSourceAdapter,
+)
 from marketlens.insights.engine import InsightEngine
 from marketlens.insights.models import InsightResponse
 from marketlens.news.service import NewsService
@@ -125,6 +134,44 @@ async def get_news_service() -> NewsService:
 
 
 @lru_cache
+def _get_event_service_cached() -> EventService:
+    settings = get_settings()
+    sources: list[MarketEventSource] = []
+    if settings.provider == "mock":
+        sources.append(MockMarketEventSource())
+    if settings.primary_news_enabled:
+        sources.append(
+            NewsEventSourceAdapter(
+                FederalReserveNewsSource(cache_ttl_seconds=settings.primary_news_cache_ttl_seconds),
+                source_id="federal_reserve",
+                source_url="https://www.federalreserve.gov/feeds/feeds.htm",
+                event_type=MarketEventType.CENTRAL_BANK,
+                importance=EventImportance.HIGH,
+                rate_limit_policy=EventRateLimitPolicy.FIVE_MINUTE_CACHE,
+            )
+        )
+        if settings.sec_user_agent:
+            sources.append(
+                NewsEventSourceAdapter(
+                    SecEdgarNewsSource(
+                        settings.sec_user_agent,
+                        cache_ttl_seconds=settings.primary_news_cache_ttl_seconds,
+                    ),
+                    source_id="sec_edgar",
+                    source_url="https://data.sec.gov/",
+                    event_type=MarketEventType.FILING,
+                    importance=EventImportance.HIGH,
+                    rate_limit_policy=EventRateLimitPolicy.SEC_FAIR_ACCESS,
+                )
+            )
+    return EventService(sources, cache_ttl_seconds=settings.event_cache_ttl_seconds)
+
+
+async def get_event_service() -> EventService:
+    return _get_event_service_cached()
+
+
+@lru_cache
 def _get_quote_stream_hub_cached() -> AlpacaQuoteStreamHub | None:
     settings = get_settings()
     if not settings.alpaca_api_key or not settings.alpaca_api_secret:
@@ -155,6 +202,9 @@ async def stop_runtime_resources() -> None:
         await _get_provider_cached().close()
     if _get_news_service_cached.cache_info().currsize:
         await _get_news_service_cached().close()
+    if _get_event_service_cached.cache_info().currsize:
+        await _get_event_service_cached().close()
     _get_quote_stream_hub_cached.cache_clear()
     _get_provider_cached.cache_clear()
     _get_news_service_cached.cache_clear()
+    _get_event_service_cached.cache_clear()
