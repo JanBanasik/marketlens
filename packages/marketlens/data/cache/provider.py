@@ -96,3 +96,8 @@ class CachedMarketDataProvider:
 
     async def get_market_overview(self) -> MarketOverview:
         return await self.provider.get_market_overview()
+
+    async def close(self) -> None:
+        close = getattr(self.provider, "close", None)
+        if close is not None:
+            await close()

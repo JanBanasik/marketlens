@@ -16,3 +16,5 @@ apps/web/.vite/
 apps/web/coverage/
 *.tsbuildinfo
 .DS_Store
+.vercel
+.env*

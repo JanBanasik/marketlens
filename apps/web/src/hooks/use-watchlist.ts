@@ -2,15 +2,19 @@ import { useCallback, useState } from "react"
 
 const STORAGE_KEY = "marketlens.watchlist.v1"
 const DEFAULT_WATCHLIST = ["AAPL", "MSFT", "NVDA", "SPY"]
+const SAFE_SYMBOL = /^[A-Z0-9.^=_-]{1,15}$/
+const MAX_SYMBOLS = 30
 
 function loadWatchlist(): string[] {
   try {
     const value = localStorage.getItem(STORAGE_KEY)
     if (!value) return DEFAULT_WATCHLIST
     const parsed: unknown = JSON.parse(value)
-    return Array.isArray(parsed) && parsed.every((item) => typeof item === "string")
-      ? parsed
-      : DEFAULT_WATCHLIST
+    if (!Array.isArray(parsed)) return DEFAULT_WATCHLIST
+    const valid = parsed.filter(
+      (item): item is string => typeof item === "string" && SAFE_SYMBOL.test(item),
+    )
+    return [...new Set(valid)].slice(0, MAX_SYMBOLS)
   } catch {
     return DEFAULT_WATCHLIST
   }
@@ -27,7 +31,13 @@ export function useWatchlist() {
   const add = useCallback(
     (symbol: string) => {
       const normalized = symbol.toUpperCase()
-      if (!symbols.includes(normalized)) update([...symbols, normalized])
+      if (
+        SAFE_SYMBOL.test(normalized) &&
+        symbols.length < MAX_SYMBOLS &&
+        !symbols.includes(normalized)
+      ) {
+        update([...symbols, normalized])
+      }
     },
     [symbols, update],
   )
