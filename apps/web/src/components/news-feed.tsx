@@ -1,6 +1,7 @@
 import { ExternalLink } from "lucide-react"
 
 import { EmptyState } from "@/components/empty-state"
+import { Badge } from "@/components/ui/badge"
 import type { NewsResponse } from "@/types/market"
 import { formatDateTime } from "@/utils/format"
 
@@ -13,7 +14,9 @@ export function NewsFeed({ news }: NewsFeedProps) {
     return (
       <EmptyState
         title="No verified news available"
-        description={news.message ?? "The active provider did not return news for this selection."}
+        description={
+          news.message ?? "No verified provider or primary-source news is available for this selection."
+        }
       />
     )
   }
@@ -32,9 +35,14 @@ export function NewsFeed({ news }: NewsFeedProps) {
             </a>
             <ExternalLink className="mt-0.5 size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
           </div>
-          <p className="mt-1 font-mono text-[9px] text-muted-foreground">
-            {article.source} · {formatDateTime(article.published_at)}
-          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[9px] text-muted-foreground">
+            <span>{article.source} · {formatDateTime(article.published_at)}</span>
+            {article.source === "Federal Reserve" || article.source === "SEC EDGAR" ? (
+              <Badge variant="info" className="px-1 py-0 text-[8px]">
+                Primary source
+              </Badge>
+            ) : null}
+          </div>
           {article.summary ? (
             <p className="mt-2 line-clamp-3 text-[10px] leading-relaxed text-muted-foreground">
               {article.summary}

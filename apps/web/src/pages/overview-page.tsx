@@ -9,6 +9,7 @@ import { MoversTable } from "@/components/movers-table"
 import { NewsFeed } from "@/components/news-feed"
 import { ProviderStatus } from "@/components/provider-status"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { cn } from "@/utils/cn"
 
 export function OverviewPage() {
   const overview = useQuery(overviewQuery)
@@ -20,6 +21,7 @@ export function OverviewPage() {
   }
   if (!overview.data) return null
   const data = overview.data
+  const riskAvailable = data.risk_regime !== "unavailable"
   return (
     <div className="p-3 xl:p-5">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
@@ -39,7 +41,14 @@ export function OverviewPage() {
               <p className="text-[10px] tracking-widest text-muted-foreground uppercase">Risk regime</p>
               <p className="mt-1 text-sm font-semibold capitalize">{data.risk_regime}</p>
             </div>
-            <span className="metric-number text-2xl font-semibold text-amber-400">{data.risk_score.toFixed(0)}</span>
+            <span
+              className={cn(
+                "metric-number text-2xl font-semibold",
+                riskAvailable ? "text-amber-400" : "text-muted-foreground",
+              )}
+            >
+              {riskAvailable ? data.risk_score.toFixed(0) : "—"}
+            </span>
           </CardContent>
         </Card>
         <Card>
@@ -66,9 +75,8 @@ export function OverviewPage() {
       </div>
       <Card className="mt-3">
         <CardHeader><CardTitle>Latest market news</CardTitle></CardHeader>
-        <NewsFeed news={{ articles: data.news, available: data.news.length > 0, message: "The active provider did not return market news." }} />
+        <NewsFeed news={{ articles: data.news, available: data.news.length > 0, message: "No verified provider or primary-source market news is available." }} />
       </Card>
     </div>
   )
 }
-

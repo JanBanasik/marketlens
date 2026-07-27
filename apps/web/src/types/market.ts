@@ -13,3 +13,27 @@ export type OHLCVBar = components["schemas"]["OHLCVBar"]
 export type QuantitativeInsight = components["schemas"]["QuantitativeInsight"]
 export type Quote = components["schemas"]["Quote"]
 
+export type LiveStreamState = "idle" | "connecting" | "connected" | "reconnecting" | "unavailable"
+
+export interface QuoteTick {
+  type: "quote_tick"
+  symbol: string
+  price: number
+  bid_price: number | null
+  ask_price: number | null
+  timestamp: string
+  event_kind: "trade" | "quote"
+  provider: string
+  data_kind: "real_time"
+}
+
+export interface StreamStatus {
+  type: "stream_status"
+  state: LiveStreamState
+  timestamp: string
+  symbols: string[]
+  message: string | null
+  retry_in_seconds: number | null
+}
+
+export type LiveStreamMessage = QuoteTick | StreamStatus

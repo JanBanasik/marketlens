@@ -1,5 +1,12 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ""
 
+export function apiWebSocketUrl(path: string): string {
+  const base = new URL(API_BASE_URL || window.location.origin, window.location.origin)
+  const url = new URL(path, base)
+  url.protocol = url.protocol === "https:" ? "wss:" : "ws:"
+  return url.toString()
+}
+
 export class APIError extends Error {
   constructor(
     message: string,
@@ -28,4 +35,3 @@ export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> 
   }
   return (await response.json()) as T
 }
-

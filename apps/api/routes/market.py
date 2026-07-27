@@ -1,3 +1,4 @@
+import asyncio
 import re
 from datetime import datetime
 from typing import Annotated
@@ -70,8 +71,12 @@ async def history(
 @router.get("/market/overview", response_model=MarketOverview)
 async def overview(
     provider: Annotated[MarketDataProvider, Depends(get_provider)],
+    service: Annotated[NewsService, Depends(get_news_service)],
 ) -> MarketOverview:
-    return await provider.get_market_overview()
+    data, articles = await asyncio.gather(
+        provider.get_market_overview(), service.latest(provider, limit=10)
+    )
+    return data.model_copy(update={"news": articles})
 
 
 @router.get("/news", response_model=NewsResponse)
@@ -86,5 +91,5 @@ async def news(
     return NewsResponse(
         articles=articles,
         available=bool(articles),
-        message=None if articles else "No provider news is available for this selection.",
+        message=None if articles else "No verified market news is available for this selection.",
     )

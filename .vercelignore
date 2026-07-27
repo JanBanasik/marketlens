@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.agents/
+.codex/
+.git/
+.venv/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+/data/
+tests/
+apps/web/node_modules/
+apps/web/dist/
+apps/web/coverage/

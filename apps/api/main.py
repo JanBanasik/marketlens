@@ -1,3 +1,4 @@
+import re
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -19,11 +20,13 @@ from marketlens.common.errors import (
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
-from apps.api.routes import analytics, health, market
+from apps.api.dependencies import start_runtime_resources, stop_runtime_resources
+from apps.api.routes import analytics, health, market, stream
 from apps.api.schemas import ErrorResponse
 from apps.api.settings import get_settings
 
 logger = structlog.get_logger(__name__)
+_REQUEST_ID = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 
 
 def configure_logging() -> None:
@@ -43,8 +46,12 @@ def configure_logging() -> None:
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     configure_logging()
     logger.info("api_started", version=__version__, provider=get_settings().provider)
-    yield
-    logger.info("api_stopped")
+    await start_runtime_resources()
+    try:
+        yield
+    finally:
+        await stop_runtime_resources()
+        logger.info("api_stopped")
 
 
 def create_app() -> FastAPI:
@@ -57,7 +64,7 @@ def create_app() -> FastAPI:
     )
     application.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.cors_origins,
+        allow_origins=settings.allowed_origins,
         allow_credentials=False,
         allow_methods=["GET", "OPTIONS"],
         allow_headers=["Accept", "Content-Type", "X-Request-ID"],
@@ -65,7 +72,10 @@ def create_app() -> FastAPI:
 
     @application.middleware("http")
     async def request_context(request: Request, call_next: RequestResponseEndpoint) -> Response:
-        request_id = request.headers.get("X-Request-ID", str(uuid.uuid4()))
+        supplied_request_id = request.headers.get("X-Request-ID", "")
+        request_id = (
+            supplied_request_id if _REQUEST_ID.fullmatch(supplied_request_id) else str(uuid.uuid4())
+        )
         structlog.contextvars.clear_contextvars()
         structlog.contextvars.bind_contextvars(request_id=request_id, path=request.url.path)
         response = await call_next(request)
@@ -91,6 +101,7 @@ def create_app() -> FastAPI:
     application.include_router(health.router, prefix="/api/v1")
     application.include_router(market.router, prefix="/api/v1")
     application.include_router(analytics.router, prefix="/api/v1")
+    application.include_router(stream.router, prefix="/api/v1")
     return application
 
 

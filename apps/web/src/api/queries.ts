@@ -15,9 +15,11 @@ import type {
 const quotePollInterval = (): number | false =>
   document.visibilityState === "visible" ? 20_000 : false
 
+export const quoteQueryKey = (symbol: string) => ["quote", symbol] as const
+
 export const quoteQuery = (symbol: string) =>
   queryOptions({
-    queryKey: ["quote", symbol],
+    queryKey: quoteQueryKey(symbol),
     queryFn: ({ signal }) => apiGet<Quote>(`/api/v1/quotes/${encodeURIComponent(symbol)}`, signal),
     staleTime: 15_000,
     refetchInterval: quotePollInterval,
@@ -89,4 +91,3 @@ export const searchQuery = (query: string) =>
     enabled: query.length > 0,
     staleTime: 5 * 60_000,
   })
-

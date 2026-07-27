@@ -8,8 +8,9 @@ from marketlens.data.cache import CachedMarketDataProvider, MemoryTTLCache, Parq
 from marketlens.data.models import Quote
 from marketlens.data.providers.base import MarketDataProvider
 from marketlens.data.providers.mock import MockMarketDataProvider
+from marketlens.news.service import NewsService
 
-from apps.api.dependencies import get_provider
+from apps.api.dependencies import get_news_service, get_provider
 from apps.api.main import app
 
 
@@ -26,7 +27,11 @@ def api_get(provider: MarketDataProvider, path: str) -> httpx.Response:
     async def override_provider() -> MarketDataProvider:
         return provider
 
+    async def override_news_service() -> NewsService:
+        return NewsService()
+
     app.dependency_overrides[get_provider] = override_provider
+    app.dependency_overrides[get_news_service] = override_news_service
 
     async def request() -> httpx.Response:
         transport = httpx.ASGITransport(app=app)
@@ -95,7 +100,7 @@ def test_unavailable_news_is_an_explicit_empty_state(
     assert response.json() == {
         "articles": [],
         "available": False,
-        "message": "No provider news is available for this selection.",
+        "message": "No verified market news is available for this selection.",
     }
 
 
@@ -117,3 +122,25 @@ def test_provider_failure_is_sanitized() -> None:
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "provider_unavailable"
     assert "http" not in response.text.lower()
+
+
+def test_untrusted_request_ids_are_replaced(provider: CachedMarketDataProvider) -> None:
+    async def override_provider() -> MarketDataProvider:
+        return provider
+
+    app.dependency_overrides[get_provider] = override_provider
+
+    async def request() -> httpx.Response:
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            return await client.get(
+                "/api/v1/health", headers={"X-Request-ID": "not allowed whitespace"}
+            )
+
+    try:
+        response = asyncio.run(request())
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    assert response.headers["X-Request-ID"] != "not allowed whitespace"
