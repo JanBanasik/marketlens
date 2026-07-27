@@ -22,7 +22,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
 from apps.api.dependencies import start_runtime_resources, stop_runtime_resources
-from apps.api.routes import analytics, health, market, stream
+from apps.api.routes import analytics, events, health, market, stream
 from apps.api.schemas import ErrorResponse
 from apps.api.settings import get_settings
 
@@ -102,6 +102,7 @@ def create_app() -> FastAPI:
 
     application.include_router(health.router, prefix="/api/v1")
     application.include_router(market.router, prefix="/api/v1")
+    application.include_router(events.router, prefix="/api/v1")
     application.include_router(analytics.router, prefix="/api/v1")
     application.include_router(stream.router, prefix="/api/v1")
     return application

@@ -29,7 +29,7 @@ def test_contract_lists_every_source_and_capability_without_secret_values() -> N
     sources = {source.source_id: source for source in contract.sources}
     serialized = contract.model_dump_json()
 
-    assert contract.contract_version == "1.0.0"
+    assert contract.contract_version == "1.1.0"
     assert contract.credential_policy == "server_only"
     assert contract.active_provider == "composite"
     assert set(sources) == {
@@ -58,6 +58,9 @@ def test_contract_lists_every_source_and_capability_without_secret_values() -> N
     assert _capability(sources["alpaca"], DataCapability.LIVE_QUOTES).availability is (
         SourceAvailability.AVAILABLE
     )
+    assert _capability(sources["alpaca"], DataCapability.UNIFIED_EVENTS).data_kinds == [
+        DataKind.DELAYED
+    ]
 
 
 def test_contract_distinguishes_disabled_unconfigured_and_unsupported_sources() -> None:
@@ -70,6 +73,9 @@ def test_contract_distinguishes_disabled_unconfigured_and_unsupported_sources() 
     assert _capability(sources["marketlens_mock"], DataCapability.NEWS).availability is (
         SourceAvailability.UNSUPPORTED
     )
+    assert _capability(sources["marketlens_mock"], DataCapability.UNIFIED_EVENTS).data_kinds == [
+        DataKind.SIMULATED
+    ]
     assert _capability(sources["tiingo"], DataCapability.QUOTES).availability is (
         SourceAvailability.UNCONFIGURED
     )

@@ -306,6 +306,7 @@ GET /api/v1/history/{symbol}?interval=1d&start=...&end=...
 GET /api/v1/analytics/{symbol}?benchmark=SPY&window=252
 GET /api/v1/insights/{symbol}?benchmark=SPY
 GET /api/v1/news?symbol=AAPL&limit=20
+GET /api/v1/events?symbol=AAPL&from=...&to=...&types=filing,news&limit=100
 WS  /api/v1/stream/quotes?symbols=AAPL,MSFT,SPY
 ```
 

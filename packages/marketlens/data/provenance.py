@@ -42,6 +42,7 @@ class DataCapability(StrEnum):
     LIVE_QUOTES = "live_quotes"
     MACRO_RELEASES = "macro_releases"
     REGULATORY_FILINGS = "regulatory_filings"
+    UNIFIED_EVENTS = "unified_events"
 
 
 class SourceCapability(BaseModel):
@@ -83,7 +84,7 @@ class DataSourceManifest(BaseModel):
 class ProvenanceContract(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    contract_version: Literal["1.0.0"] = "1.0.0"
+    contract_version: Literal["1.1.0"] = "1.1.0"
     credential_policy: Literal["server_only"] = "server_only"
     active_provider: str
     sources: list[DataSourceManifest]

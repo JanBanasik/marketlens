@@ -8,9 +8,10 @@ from marketlens.data.cache import CachedMarketDataProvider, MemoryTTLCache, Parq
 from marketlens.data.models import Quote
 from marketlens.data.providers.base import MarketDataProvider
 from marketlens.data.providers.mock import MockMarketDataProvider
+from marketlens.events import EventService, MockMarketEventSource
 from marketlens.news.service import NewsService
 
-from apps.api.dependencies import get_news_service, get_provider
+from apps.api.dependencies import get_event_service, get_news_service, get_provider
 from apps.api.main import app
 
 
@@ -30,8 +31,12 @@ def api_get(provider: MarketDataProvider, path: str) -> httpx.Response:
     async def override_news_service() -> NewsService:
         return NewsService()
 
+    async def override_event_service() -> EventService:
+        return EventService([MockMarketEventSource()])
+
     app.dependency_overrides[get_provider] = override_provider
     app.dependency_overrides[get_news_service] = override_news_service
+    app.dependency_overrides[get_event_service] = override_event_service
 
     async def request() -> httpx.Response:
         transport = httpx.ASGITransport(app=app)
@@ -80,6 +85,7 @@ def test_api_response_schemas_and_cache_metadata(
     assert "AnalyticsSnapshot" in schema["components"]["schemas"]
     assert "QuantitativeInsight" in schema["components"]["schemas"]
     assert "ProvenanceContract" in schema["components"]["schemas"]
+    assert "MarketEvent" in schema["components"]["schemas"]
 
 
 def test_data_source_contract_is_public_and_machine_readable(
@@ -89,7 +95,7 @@ def test_data_source_contract_is_public_and_machine_readable(
 
     assert response.status_code == 200
     payload = response.json()
-    assert payload["contract_version"] == "1.0.0"
+    assert payload["contract_version"] == "1.1.0"
     assert payload["credential_policy"] == "server_only"
     assert {source["source_id"] for source in payload["sources"]} == {
         "marketlens_mock",
@@ -123,6 +129,64 @@ def test_unavailable_news_is_an_explicit_empty_state(
         "available": False,
         "message": "No verified market news is available for this selection.",
     }
+
+
+def test_unified_events_api_filters_and_exposes_cache_and_source_state(
+    provider: CachedMarketDataProvider,
+) -> None:
+    response = api_get(
+        provider,
+        "/api/v1/events?symbol=aapl&types=news,corporate_action&limit=10",
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert [event["event_type"] for event in payload["events"]] == [
+        "news",
+        "corporate_action",
+    ]
+    assert all(event["related_symbols"] == ["AAPL"] for event in payload["events"])
+    assert all(event["provenance"]["quality"] == "simulated" for event in payload["events"])
+    assert payload["sources"] == [
+        {
+            "source_id": "marketlens_mock",
+            "source_name": "MarketLens Synthetic",
+            "state": "available",
+            "event_count": 2,
+            "rate_limit_policy": "none",
+        }
+    ]
+    assert payload["partial"] is False
+    assert payload["cache"]["hit"] is False
+    assert payload["cache"]["ttl_seconds"] == 300
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "symbol=AAPL&types=rumor",
+        "symbol=AAPL&from=2026-07-27T12:00:00",
+        "symbol=AAPL&from=2026-07-28T12:00:00Z&to=2026-07-27T12:00:00Z",
+        "symbol=AAPL&limit=101",
+        "symbol=AAPL%2FBAD",
+    ],
+)
+def test_unified_events_api_validates_filters(
+    provider: CachedMarketDataProvider, query: str
+) -> None:
+    response = api_get(provider, f"/api/v1/events?{query}")
+
+    assert response.status_code == 422
+
+
+def test_unified_events_api_has_an_explicit_empty_range(
+    provider: CachedMarketDataProvider,
+) -> None:
+    response = api_get(provider, "/api/v1/events?symbol=AAPL&from=2030-01-01T00:00:00Z")
+
+    assert response.status_code == 200
+    assert response.json()["events"] == []
+    assert response.json()["sources"][0]["state"] == "available"
 
 
 def test_market_overview_marks_unsupported_data(

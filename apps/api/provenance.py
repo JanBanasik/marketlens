@@ -72,6 +72,7 @@ def build_provenance_contract(settings: Settings) -> ProvenanceContract:
 
     simulated = (DataKind.SIMULATED,)
     real_time = (DataKind.REAL_TIME,)
+    delayed = (DataKind.DELAYED,)
     end_of_day = (DataKind.END_OF_DAY,)
 
     sources = [
@@ -94,6 +95,7 @@ def build_provenance_contract(settings: Settings) -> ProvenanceContract:
                     DataCapability.QUOTES: simulated,
                     DataCapability.DAILY_HISTORY: simulated,
                     DataCapability.MARKET_OVERVIEW: simulated,
+                    DataCapability.UNIFIED_EVENTS: simulated,
                 },
                 configured=True,
                 enabled=mock_enabled,
@@ -121,10 +123,11 @@ def build_provenance_contract(settings: Settings) -> ProvenanceContract:
                     DataCapability.DAILY_HISTORY: end_of_day,
                     DataCapability.MARKET_OVERVIEW: real_time,
                     DataCapability.NEWS: (),
+                    DataCapability.UNIFIED_EVENTS: delayed,
                 },
                 configured=tiingo_configured,
                 enabled=tiingo_enabled,
-                entitlement_unknown=frozenset({DataCapability.NEWS}),
+                entitlement_unknown=frozenset({DataCapability.NEWS, DataCapability.UNIFIED_EVENTS}),
                 notes={
                     DataCapability.QUOTES: (
                         "Derived or exchange-entitled quote availability depends on the account."
@@ -158,10 +161,11 @@ def build_provenance_contract(settings: Settings) -> ProvenanceContract:
                     DataCapability.MARKET_OVERVIEW: real_time,
                     DataCapability.NEWS: (),
                     DataCapability.LIVE_QUOTES: real_time,
+                    DataCapability.UNIFIED_EVENTS: delayed,
                 },
                 configured=alpaca_configured,
                 enabled=alpaca_enabled,
-                entitlement_unknown=frozenset({DataCapability.NEWS}),
+                entitlement_unknown=frozenset({DataCapability.NEWS, DataCapability.UNIFIED_EVENTS}),
                 notes={
                     DataCapability.QUOTES: (
                         "The configured free-compatible feed is IEX, not the consolidated US tape."
@@ -195,10 +199,11 @@ def build_provenance_contract(settings: Settings) -> ProvenanceContract:
                     DataCapability.DAILY_HISTORY: end_of_day,
                     DataCapability.MARKET_OVERVIEW: end_of_day,
                     DataCapability.NEWS: (),
+                    DataCapability.UNIFIED_EVENTS: delayed,
                 },
                 configured=alpha_vantage_configured,
                 enabled=alpha_vantage_enabled,
-                entitlement_unknown=frozenset({DataCapability.NEWS}),
+                entitlement_unknown=frozenset({DataCapability.NEWS, DataCapability.UNIFIED_EVENTS}),
             ),
             notes=[
                 "Endpoint availability and usage rights depend on the configured Alpha "
@@ -221,6 +226,7 @@ def build_provenance_contract(settings: Settings) -> ProvenanceContract:
                 {
                     DataCapability.NEWS: (),
                     DataCapability.MACRO_RELEASES: (),
+                    DataCapability.UNIFIED_EVENTS: delayed,
                 },
                 configured=True,
                 enabled=fed_enabled,
@@ -246,6 +252,7 @@ def build_provenance_contract(settings: Settings) -> ProvenanceContract:
                 {
                     DataCapability.NEWS: (),
                     DataCapability.REGULATORY_FILINGS: (),
+                    DataCapability.UNIFIED_EVENTS: delayed,
                 },
                 configured=sec_configured,
                 enabled=sec_enabled,

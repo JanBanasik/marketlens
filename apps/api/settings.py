@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     alpaca_stream_max_clients: int = Field(default=100, ge=1, le=1000)
     primary_news_enabled: bool = True
     primary_news_cache_ttl_seconds: float = Field(default=300, ge=30)
+    event_cache_ttl_seconds: float = Field(default=300, ge=30)
     sec_user_agent: str | None = Field(default=None, repr=False)
     tiingo_history_years: int = Field(default=10, ge=3, le=50)
     tiingo_min_quote_cache_ttl_seconds: float = Field(default=600, ge=0)
