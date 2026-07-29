@@ -10,10 +10,10 @@ interface QuoteHeaderProps {
   quote: Quote
   profile?: CompanyProfile
   watched: boolean
-  onAdd: () => void
+  onToggleWatch: () => void
 }
 
-export function QuoteHeader({ quote, profile, watched, onAdd }: QuoteHeaderProps) {
+export function QuoteHeader({ quote, profile, watched, onToggleWatch }: QuoteHeaderProps) {
   const positive = quote.percentage_change >= 0
   return (
     <section className="border-b bg-card/40 px-4 py-4 xl:px-6">
@@ -55,7 +55,14 @@ export function QuoteHeader({ quote, profile, watched, onAdd }: QuoteHeaderProps
               </div>
             ))}
           </div>
-          <Button variant={watched ? "secondary" : "outline"} size="sm" onClick={onAdd} disabled={watched}>
+          <Button
+            variant={watched ? "secondary" : "outline"}
+            size="sm"
+            onClick={onToggleWatch}
+            aria-pressed={watched}
+            aria-label={watched ? `Remove ${quote.symbol} from watchlist` : `Add ${quote.symbol} to watchlist`}
+            title={watched ? "Remove from watchlist" : "Add to watchlist"}
+          >
             {watched ? <Star className="fill-current" /> : <Plus />}
             {watched ? "Watching" : "Watch"}
           </Button>
@@ -64,4 +71,3 @@ export function QuoteHeader({ quote, profile, watched, onAdd }: QuoteHeaderProps
     </section>
   )
 }
-

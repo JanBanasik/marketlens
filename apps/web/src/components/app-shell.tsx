@@ -12,6 +12,7 @@ import { cn } from "@/utils/cn"
 
 export function AppShell({ children }: PropsWithChildren) {
   const { pathname } = useRouter()
+  const securityPath = pathname.startsWith("/security/") ? pathname : "/security/AAPL"
   return (
     <WatchlistProvider>
       <LiveStreamProvider>
@@ -34,7 +35,7 @@ export function AppShell({ children }: PropsWithChildren) {
                 Overview
               </AppLink>
               <AppLink
-                to="/security/AAPL"
+                to={securityPath}
                 className={cn(
                   "rounded px-2 py-1.5 text-[11px] font-medium text-muted-foreground hover:text-foreground",
                   pathname.startsWith("/security/") && "bg-secondary text-foreground",

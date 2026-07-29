@@ -7,6 +7,7 @@ import type {
   HistorySeries,
   InsightResponse,
   InstrumentSearchResult,
+  MarketEventResponse,
   MarketOverview,
   NewsResponse,
   Quote,
@@ -69,6 +70,17 @@ export const newsQuery = (symbol?: string) =>
     queryFn: ({ signal }) =>
       apiGet<NewsResponse>(
         `/api/v1/news?limit=20${symbol ? `&symbol=${encodeURIComponent(symbol)}` : ""}`,
+        signal,
+      ),
+    staleTime: 5 * 60_000,
+  })
+
+export const eventsQuery = (symbol?: string) =>
+  queryOptions({
+    queryKey: ["market-events", symbol ?? "market"],
+    queryFn: ({ signal }) =>
+      apiGet<MarketEventResponse>(
+        `/api/v1/events?limit=40${symbol ? `&symbol=${encodeURIComponent(symbol)}` : ""}`,
         signal,
       ),
     staleTime: 5 * 60_000,
