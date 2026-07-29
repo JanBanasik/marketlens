@@ -1,8 +1,8 @@
-import type { InputHTMLAttributes } from "react"
+import type { ComponentProps } from "react"
 
 import { cn } from "@/utils/cn"
 
-export function Input({ className, type = "text", ...props }: InputHTMLAttributes<HTMLInputElement>) {
+export function Input({ className, type = "text", ...props }: ComponentProps<"input">) {
   return (
     <input
       type={type}
@@ -14,4 +14,3 @@ export function Input({ className, type = "text", ...props }: InputHTMLAttribute
     />
   )
 }
-

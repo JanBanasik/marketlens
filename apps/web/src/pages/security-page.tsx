@@ -2,17 +2,16 @@ import { useQuery } from "@tanstack/react-query"
 
 import {
   analyticsQuery,
+  eventsQuery,
   historyQuery,
   insightsQuery,
-  newsQuery,
   profileQuery,
   quoteQuery,
 } from "@/api/queries"
 import { ErrorPanel } from "@/components/error-panel"
+import { MarketEventStream } from "@/components/market-event-stream"
 import { LoadingSkeleton } from "@/components/loading-skeleton"
-import { NewsFeed } from "@/components/news-feed"
 import { QuoteHeader } from "@/components/quote-header"
-import { Card, CardHeader, CardTitle } from "@/components/ui/card"
 import { AnalyticsPanel } from "@/features/security/analytics-panel"
 import { InsightsPanel } from "@/features/security/insights-panel"
 import { SecurityChartPanel } from "@/features/security/security-chart-panel"
@@ -29,7 +28,8 @@ export function SecurityPage({ symbol }: SecurityPageProps) {
   const history = useQuery(historyQuery(symbol))
   const analytics = useQuery(analyticsQuery(symbol))
   const insights = useQuery(insightsQuery(symbol))
-  const news = useQuery(newsQuery(symbol))
+  const events = useQuery(eventsQuery(symbol))
+  const watched = watchlist.symbols.includes(symbol)
 
   return (
     <div>
@@ -41,8 +41,8 @@ export function SecurityPage({ symbol }: SecurityPageProps) {
         <QuoteHeader
           quote={quote.data}
           profile={profile.data}
-          watched={watchlist.symbols.includes(symbol)}
-          onAdd={() => watchlist.add(symbol)}
+          watched={watched}
+          onToggleWatch={() => (watched ? watchlist.remove(symbol) : watchlist.add(symbol))}
         />
       ) : null}
 
@@ -64,16 +64,17 @@ export function SecurityPage({ symbol }: SecurityPageProps) {
             <AnalyticsPanel analytics={analytics.data} />
           ) : null}
 
-          <Card>
-            <CardHeader><CardTitle>Relevant market news</CardTitle></CardHeader>
-            {news.isLoading ? (
-              <div className="p-4"><LoadingSkeleton rows={3} height="h-28" /></div>
-            ) : news.isError ? (
-              <div className="p-4"><ErrorPanel error={news.error} onRetry={() => void news.refetch()} /></div>
-            ) : news.data ? (
-              <NewsFeed news={news.data} />
-            ) : null}
-          </Card>
+          {events.isLoading ? (
+            <LoadingSkeleton rows={4} height="h-72" />
+          ) : events.isError ? (
+            <ErrorPanel
+              title="Market events unavailable"
+              error={events.error}
+              onRetry={() => void events.refetch()}
+            />
+          ) : events.data ? (
+            <MarketEventStream response={events.data} symbol={symbol} />
+          ) : null}
         </div>
 
         <aside className="min-w-0 xl:max-h-[calc(100vh-5rem)] xl:overflow-y-auto xl:pr-1">
