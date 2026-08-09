@@ -325,11 +325,14 @@ WS  /api/v1/stream/quotes?symbols=AAPL,MSFT,SPY
 
 ## Roadmap
 
-- Portfolio and alert domains without coupling them to execution
-- A persistent, searchable primary-source event archive with more issuer and regulator feeds
-- Event studies, earnings context, factors, options analytics, forecast cones, and volatility surfaces
-- Longer licensed adjusted histories and corporate-action normalization
-- LLM summaries constrained to the structured insight payload, with metric provenance and no independent calculation
+The ordered [product and engineering roadmap](ROADMAP.md) prioritizes:
+
+1. benchmark-aware statistical context and auditable analysis snapshots;
+2. batch watchlist intelligence and a multi-security comparison workspace;
+3. reproducible event studies and documented factor exposure;
+4. deterministic alerts, followed by release hardening.
+
+Options analytics, forecast cones, portfolio domains, and LLM summaries remain explicitly deferred until their data, persistence, and provenance requirements are demonstrated.
 
 ## License and disclaimer
 

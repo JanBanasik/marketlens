@@ -1,6 +1,7 @@
 import { DrawdownChart } from "@/components/drawdown-chart"
 import { MetricCard } from "@/components/metric-card"
 import { PerformanceChart } from "@/components/performance-chart"
+import { StatisticalContext } from "@/components/statistical-context"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { VolatilityChart } from "@/components/volatility-chart"
 import type { AnalyticsSnapshot } from "@/types/market"
@@ -19,8 +20,18 @@ export function AnalyticsPanel({ analytics }: AnalyticsPanelProps) {
           value={formatPercent(
             analytics.latest_return == null ? null : analytics.latest_return * 100,
           )}
-          detail={`${analytics.latest_return_percentile?.toFixed(1) ?? "—"}th percentile`}
-          tone={(analytics.latest_return ?? 0) >= 0 ? "positive" : "negative"}
+          detail={
+            analytics.latest_return_percentile == null
+              ? "Percentile unavailable"
+              : `${analytics.latest_return_percentile.toFixed(1)}th percentile`
+          }
+          tone={
+            analytics.latest_return == null
+              ? "neutral"
+              : analytics.latest_return >= 0
+                ? "positive"
+                : "negative"
+          }
         />
         <MetricCard
           label="Realized vol"
@@ -34,7 +45,7 @@ export function AnalyticsPanel({ analytics }: AnalyticsPanelProps) {
           label="Drawdown"
           value={formatPercent(analytics.current_drawdown * 100)}
           detail={`${analytics.drawdown_duration} sessions`}
-          tone="negative"
+          tone={analytics.current_drawdown < 0 ? "negative" : "neutral"}
         />
         <MetricCard
           label="Volume z"
@@ -53,6 +64,7 @@ export function AnalyticsPanel({ analytics }: AnalyticsPanelProps) {
           detail={`Prior ${analytics.previous_correlation?.toFixed(2) ?? "—"}`}
         />
       </div>
+      <StatisticalContext analytics={analytics} />
       <div className="grid gap-3 xl:grid-cols-3">
         <Card>
           <CardHeader><CardTitle>Drawdown path</CardTitle></CardHeader>
