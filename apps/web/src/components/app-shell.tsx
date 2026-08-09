@@ -11,8 +11,10 @@ import { LiveStreamProvider } from "@/stores/live-stream-context"
 import { cn } from "@/utils/cn"
 
 export function AppShell({ children }: PropsWithChildren) {
-  const { pathname } = useRouter()
-  const securityPath = pathname.startsWith("/security/") ? pathname : "/security/AAPL"
+  const { pathname, search } = useRouter()
+  const securityPath = pathname.startsWith("/security/")
+    ? `${pathname}${search}`
+    : "/security/AAPL"
   return (
     <WatchlistProvider>
       <LiveStreamProvider>
